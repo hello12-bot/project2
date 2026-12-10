@@ -237,6 +237,25 @@ const trailProgress=document.createElement('section');trailProgress.className='t
 const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');let W,H,scale,last=0,timer;
 const goal={wood:8,stone:5,rope:1,berries:4,water:3,maps:3};
 const s={name:'',style:'ranger',health:100,hunger:78,thirst:72,energy:100,day:1,hour:8,loc:'forest',x:0,y:0,wood:0,stone:0,rope:0,berries:0,water:0,maps:0,trailTokens:0,trailRewards:new Set(),trailEvents:new Set(),slowUntil:0,found:new Set(),visited:new Set(),activeTab:'map',started:false,over:false,won:false};
+const SUPABASE_URL='https://vinxsdtmkteyrmwlbuxx.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FXQyjvHvL75feSjTGezz3A_J9Mt9Skl';
+async function saveTrailblazerName(name,style){
+const response=await fetch(SUPABASE_URL+'/rest/v1/trailblazers',{
+method:'POST',
+headers:{
+'Content-Type':'application/json',
+'apikey':SUPABASE_PUBLISHABLE_KEY,
+'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,
+'Prefer':'return=minimal'
+},
+body:JSON.stringify({name,role:style})
+});
+if(!response.ok){
+let detail='Could not save the name.';
+try{const error=await response.json();detail=error.message||detail}catch{}
+throw new Error(detail);
+}
+}
 const locations={
 forest:{name:'Forest Edge',x:.21,y:.28,color:'#60775d',text:'Tall pines hide small resources and a path marker.',image:'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=85'},
 river:{name:'Whispering River',x:.67,y:.22,color:'#6eabb0',text:'The river is the only safe source of water. Search its banks.',image:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1600&q=85'},
@@ -357,7 +376,7 @@ window.addEventListener('keydown',e=>{if(e.target instanceof HTMLElement&&e.targ
 window.addEventListener('keyup',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;keys[key]=false});window.addEventListener('blur',()=>Object.keys(keys).forEach(key=>keys[key]=false));
 const moveDirections={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};let movePressStarted=0;
 document.querySelectorAll('[data-move-key]').forEach(button=>{const key=button.dataset.moveKey;button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);keys[key]=true;movePressStarted=performance.now()});const stop=()=>{keys[key]=false;if(performance.now()-movePressStarted<120&&s.started){const [dx,dy]=moveDirections[key];s.x=Math.max(12,Math.min(W-12,s.x+dx*22));s.y=Math.max(12,Math.min(H-12,s.y+dy*22));collectTrailCharms();triggerTrailEvent();arriveIfNear();ui();world()}};button.addEventListener('pointerup',stop);button.addEventListener('pointercancel',stop);button.addEventListener('lostpointercapture',()=>{keys[key]=false})});
-$('search').onclick=startSearch;$('eat').onclick=eat;$('drink').onclick=drink;$('rest').onclick=rest;$('restart').onclick=reset;$('endRestart').onclick=reset;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');s.activeTab=b.dataset.tab;ui()});canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;for(const [key,location] of Object.entries(locations)){if(Math.hypot(x-location.x*W,y-location.y*H)<24){s.loc=key;s.visited.add(key);s.x=location.x*W;s.y=location.y*H;log('You arrived at '+location.name+'. Search this area or press Space to look for clues.');ui();world();break}}});$('begin').onclick=()=>{const nameInput=$('name');const name=nameInput.value.trim();if(!name){nameInput.setCustomValidity('Please enter your trailblazer name.');nameInput.reportValidity();nameInput.focus();return}nameInput.setCustomValidity('');s.name=name;s.style=$('style').value;s.started=true;$('intro').classList.add('hidden');log('Adventure started. Choose a place, then search it.');ui()};$('name').addEventListener('input',e=>e.target.setCustomValidity(''));window.addEventListener('resize',()=>{resize();world()});function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;move(dt);ui();world();requestAnimationFrame(loop)}resize();init();ui();requestAnimationFrame(loop);
+$('search').onclick=startSearch;$('eat').onclick=eat;$('drink').onclick=drink;$('rest').onclick=rest;$('restart').onclick=reset;$('endRestart').onclick=reset;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');s.activeTab=b.dataset.tab;ui()});canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;for(const [key,location] of Object.entries(locations)){if(Math.hypot(x-location.x*W,y-location.y*H)<24){s.loc=key;s.visited.add(key);s.x=location.x*W;s.y=location.y*H;log('You arrived at '+location.name+'. Search this area or press Space to look for clues.');ui();world();break}}});$('begin').onclick=async()=>{const nameInput=$('name'),beginButton=$('begin');const name=nameInput.value.trim();if(!name){nameInput.setCustomValidity('Please enter your trailblazer name.');nameInput.reportValidity();nameInput.focus();return}nameInput.setCustomValidity('');beginButton.disabled=true;beginButton.textContent='Saving name...';try{await saveTrailblazerName(name,$('style').value);s.name=name;s.style=$('style').value;s.started=true;$('intro').classList.add('hidden');log('Adventure started. Welcome, '+name+'!');ui()}catch(error){log('Name could not be saved: '+error.message);beginButton.disabled=false;beginButton.textContent='Start the adventure'}};$('name').addEventListener('input',e=>e.target.setCustomValidity(''));window.addEventListener('resize',()=>{resize();world()});function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;move(dt);ui();world();requestAnimationFrame(loop)}resize();init();ui();requestAnimationFrame(loop);
 })();
 </script>
 </body>
