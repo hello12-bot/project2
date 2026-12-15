@@ -176,6 +176,11 @@ header{background:#e6eee0;border-bottom-color:#ccd8c7}
 .guide-details .log{max-height:180px}
 .guide-details .actions{gap:6px}
 .guide-details .actions button{min-height:40px}
+.trailblazer-list{display:grid;gap:7px;max-height:220px;overflow:auto}
+.trailblazer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #d5ddc8;border-radius:7px;background:#fff}
+.trailblazer-name{min-width:0;overflow:hidden;color:#203b35;font:700 13px 'Trebuchet MS',Verdana,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.trailblazer-role{flex:0 0 auto;padding:4px 7px;border-radius:20px;background:#edf1e7;color:#60736c;font:11px 'Trebuchet MS',Verdana,sans-serif;text-transform:capitalize}
+.trailblazer-status{margin:0;color:#60736c;font:12px/1.4 'Trebuchet MS',Verdana,sans-serif}
 .journey-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}.journey-award{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:10px;padding:12px;border:1px solid #d5ddc8;border-radius:8px;background:#fbf8ee}.journey-award.locked{opacity:.55}.journey-award-icon{display:grid;width:44px;height:44px;place-items:center;border-radius:50%;background:#e8f0df;font-size:25px}.journey-award strong{display:block;color:#203b35;font:700 13px 'Trebuchet MS',Verdana,sans-serif}.journey-award small{display:block;margin-top:3px;color:#60736c;font:12px/1.35 'Trebuchet MS',Verdana,sans-serif}.journey-score{margin:14px 0 4px;padding:11px;border-left:4px solid #d59a38;border-radius:0 8px 8px 0;background:#f8eed8;color:#694b24;font:700 14px 'Trebuchet MS',Verdana,sans-serif}@media(max-width:480px){.journey-summary{grid-template-columns:1fr}}.toast{left:50%;bottom:22px;display:flex;align-items:center;gap:15px;width:min(560px,calc(100% - 28px));padding:16px 19px;transform:translate(-50%,18px);border:2px solid #d5ddc8;border-left:7px solid #df7048;border-radius:12px;background:#fbf8ee;color:#203b35;box-shadow:0 12px 40px #10272045;text-align:left;font:16px/1.45 'Trebuchet MS',Verdana,sans-serif}
 .toast.show{transform:translate(-50%,0)}
 .toast-icon{display:grid;width:58px;height:58px;flex:0 0 58px;place-items:center;border-radius:50%;background:#e8f0df;font-size:34px}
@@ -216,6 +221,7 @@ header{background:#e6eee0;border-bottom-color:#ccd8c7}
 <section class="section"><h2>Supplies</h2><div class="inventory"><div class="item">Wood<strong id="wood">0/8</strong></div><div class="item">Stone<strong id="stone">0/5</strong></div><div class="item">Rope<strong id="rope">0/1</strong></div><div class="item">Berries<strong id="berries">0/4</strong></div><div class="item">Water<strong id="water">0/3</strong></div><div class="item">Map pieces<strong id="maps">0/3</strong></div></div></section>
 <section class="section"><h2>Next clue</h2><div class="objective" id="objective">Search the forest edge and look for clues about the old camp.</div></section>
 <section class="section"><h2>Quick actions</h2><div class="actions"><button id="search">Search area</button><button id="collect">Enter nearby place</button><button id="eat">Eat berries</button><button id="drink">Drink water</button><button id="rest">Take a rest</button><button id="restart">Start over</button></div></section>
+<section class="section" id="trailblazersSection"><h2>Trailblazers</h2><div class="trailblazer-list" id="trailblazerList" aria-live="polite"><p class="trailblazer-status">Loading trailblazers...</p></div></section>
 <section class="section"><h2>Trail journal</h2><div class="log" id="log" aria-label="Trail updates"><p>Welcome to the trail. Choose any destination photo to get started.</p></div></section>
 </aside></div>
 <div class="modalback" id="intro"><div class="modal"><div class="eyebrow">Your adventure starts here</div><h2>Ready, trailblazer?</h2><p>Explore the forest, visit the river and old camp, collect useful supplies, and piece together the map. Every stop has a new clue to find.</p><div class="formrow"><label>Trailblazer name<input id="name" maxlength="18" placeholder="Enter your name" autocomplete="name" required></label><div class="role-field"><label for="style">Choose a trail role</label><select id="style"><option value="ranger">Ranger</option><option value="scout">Scout</option><option value="medic">Medic</option></select><p class="role-help" id="roleHelp" aria-live="polite">Ranger: a trail guide who likes planning the route.</p></div></div><div class="intro-actions"><button class="settings-open" type="button" data-open-settings aria-haspopup="dialog">Settings</button><button class="fullscreen-toggle" data-fullscreen-toggle type="button" aria-label="Enter fullscreen" aria-pressed="false">Enter fullscreen</button><button class="primary" id="begin">Start the adventure</button></div></div></div>
@@ -226,7 +232,7 @@ header{background:#e6eee0;border-bottom-color:#ccd8c7}
 <script>
 (()=>{
 const game=document.querySelector('.app');
-const sectionNav=document.createElement('nav');sectionNav.className='section-nav';sectionNav.setAttribute('aria-label','Trail sections');sectionNav.innerHTML='<a href="#trail-map">Map</a><a href="#destinations">Places</a><a href="#trail-status">Trail guide</a><a href="#trail-supplies">Supplies</a><a href="#trail-journal">Journal</a>';document.querySelector('header').after(sectionNav);document.querySelector('.map').id='trail-map';document.querySelector('.destinations').id='destinations';document.querySelector('.side').id='trail-status';document.querySelector('#search').closest('.section').id='trail-actions';document.querySelector('#log').closest('.section').id='trail-journal';document.querySelector('#intro .modal p').textContent='Move with WASD or the arrow keys. Click a place card to travel there instantly. When you arrive, select Search this area or press Space to find supplies and clues.';document.querySelector('.destination-heading p').textContent='Click anywhere on a place card to travel. You can also walk to a marker.';
+const sectionNav=document.createElement('nav');sectionNav.className='section-nav';sectionNav.setAttribute('aria-label','Trail sections');sectionNav.innerHTML='<a href="#trail-map">Map</a><a href="#destinations">Places</a><a href="#trail-status">Trail guide</a><a href="#trail-supplies">Supplies</a><a href="#trailblazersSection">Trailblazers</a><a href="#trail-journal">Journal</a>';document.querySelector('header').after(sectionNav);document.querySelector('.map').id='trail-map';document.querySelector('.destinations').id='destinations';document.querySelector('.side').id='trail-status';document.querySelector('#search').closest('.section').id='trail-actions';document.querySelector('#log').closest('.section').id='trail-journal';document.querySelector('#intro .modal p').textContent='Move with WASD or the arrow keys. Click a place card to travel there instantly. When you arrive, select Search this area or press Space to find supplies and clues.';document.querySelector('.destination-heading p').textContent='Click anywhere on a place card to travel. You can also walk to a marker.';
 const currentStop=document.createElement('section');currentStop.className='current-stop';currentStop.setAttribute('aria-label','Current trail stop');currentStop.innerHTML='<div class="current-stop-heading"><span class="stop-kicker">CURRENT PLACE</span><h2 id="currentPlace">Forest Edge</h2><p id="currentDescription">Tall pines hide small resources and a path marker.</p></div><div class="current-stop-next"><span class="stop-kicker">YOUR NEXT STEP</span><p id="currentTask">Choose a place on the map or below, then search it for supplies.</p><div class="current-stop-action"></div></div><p class="search-result" id="searchResult" aria-live="polite">Start by moving to or choosing a landmark. Then select Search this area.</p>';const searchButton=document.querySelector('#search');searchButton.classList.add('search-here');searchButton.textContent='Search this area';currentStop.querySelector('.current-stop-action').append(searchButton);
 const controlGuide=document.createElement('section');controlGuide.className='control-guide';controlGuide.setAttribute('aria-label','Movement controls');controlGuide.innerHTML='<div><span class="stop-kicker">MOVE AROUND THE MAP</span><p class="control-title">Walk with <kbd>W A S D</kbd> or <kbd>Arrow keys</kbd></p><p class="side-subtitle">Click a place card to travel there instantly.</p></div><div class="touch-pad" role="group" aria-label="Touch movement controls"><span></span><button type="button" data-move-key="ArrowUp" aria-label="Move up">&#8593;</button><span></span><button type="button" data-move-key="ArrowLeft" aria-label="Move left">&#8592;</button><button type="button" data-move-key="ArrowDown" aria-label="Move down">&#8595;</button><button type="button" data-move-key="ArrowRight" aria-label="Move right">&#8594;</button></div>';
 const aside=document.querySelector('.side');const guideHeading=document.createElement('h2');guideHeading.className='side-heading';guideHeading.textContent='Trail Guide';const guideIntro=document.createElement('p');guideIntro.className='side-subtitle';guideIntro.textContent='1. Choose a place. 2. Search it for supplies and clues.';aside.prepend(guideHeading,guideIntro,currentStop,controlGuide);const objectiveSection=aside.querySelector('.objective').closest('.section');const placesHeading=document.querySelector('.destination-heading'),placeCards=document.querySelector('.destinations');aside.insertBefore(placesHeading,currentStop);aside.insertBefore(placeCards,currentStop);aside.insertBefore(objectiveSection,aside.querySelector(':scope > .section'));objectiveSection.querySelector('h2').textContent='Your goal';objectiveSection.id='trail-objective';placesHeading.querySelector('p').textContent='Click anywhere on a place card to travel, or walk to a marker.';document.querySelector('.trail-tip').remove();document.querySelector('#collect').closest('button').remove();
@@ -254,6 +260,47 @@ if(!response.ok){
 let detail='Could not save the name.';
 try{const error=await response.json();detail=error.message||detail}catch{}
 throw new Error(detail);
+}
+}
+async function loadTrailblazers(){
+const list=$('trailblazerList');
+if(!list)return;
+try{
+const response=await fetch(SUPABASE_URL+'/rest/v1/trailblazers?select=name,role,created_at&order=created_at.desc',{
+headers:{
+'apikey':SUPABASE_PUBLISHABLE_KEY,
+'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY
+}
+});
+if(!response.ok){
+let detail='Could not load trailblazers.';
+try{const error=await response.json();detail=error.message||detail}catch{}
+throw new Error(detail);
+}
+const users=await response.json();
+list.replaceChildren();
+if(!users.length){
+const status=document.createElement('p');
+status.className='trailblazer-status';
+status.textContent='No trailblazers have joined yet.';
+list.append(status);
+return;
+}
+users.forEach(user=>{
+const row=document.createElement('div');
+row.className='trailblazer-row';
+const name=document.createElement('span');
+name.className='trailblazer-name';
+name.textContent=user.name;
+const role=document.createElement('span');
+role.className='trailblazer-role';
+role.textContent=user.role||'trailblazer';
+row.append(name,role);
+list.append(row);
+});
+}catch(error){
+list.textContent=error.message;
+list.className='trailblazer-status';
 }
 }
 const locations={
@@ -376,7 +423,7 @@ window.addEventListener('keydown',e=>{if(e.target instanceof HTMLElement&&e.targ
 window.addEventListener('keyup',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;keys[key]=false});window.addEventListener('blur',()=>Object.keys(keys).forEach(key=>keys[key]=false));
 const moveDirections={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};let movePressStarted=0;
 document.querySelectorAll('[data-move-key]').forEach(button=>{const key=button.dataset.moveKey;button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);keys[key]=true;movePressStarted=performance.now()});const stop=()=>{keys[key]=false;if(performance.now()-movePressStarted<120&&s.started){const [dx,dy]=moveDirections[key];s.x=Math.max(12,Math.min(W-12,s.x+dx*22));s.y=Math.max(12,Math.min(H-12,s.y+dy*22));collectTrailCharms();triggerTrailEvent();arriveIfNear();ui();world()}};button.addEventListener('pointerup',stop);button.addEventListener('pointercancel',stop);button.addEventListener('lostpointercapture',()=>{keys[key]=false})});
-$('search').onclick=startSearch;$('eat').onclick=eat;$('drink').onclick=drink;$('rest').onclick=rest;$('restart').onclick=reset;$('endRestart').onclick=reset;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');s.activeTab=b.dataset.tab;ui()});canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;for(const [key,location] of Object.entries(locations)){if(Math.hypot(x-location.x*W,y-location.y*H)<24){s.loc=key;s.visited.add(key);s.x=location.x*W;s.y=location.y*H;log('You arrived at '+location.name+'. Search this area or press Space to look for clues.');ui();world();break}}});$('begin').onclick=async()=>{const nameInput=$('name'),beginButton=$('begin');const name=nameInput.value.trim();if(!name){nameInput.setCustomValidity('Please enter your trailblazer name.');nameInput.reportValidity();nameInput.focus();return}nameInput.setCustomValidity('');beginButton.disabled=true;beginButton.textContent='Saving name...';try{await saveTrailblazerName(name,$('style').value);s.name=name;s.style=$('style').value;s.started=true;$('intro').classList.add('hidden');log('Adventure started. Welcome, '+name+'!');ui()}catch(error){log('Name could not be saved: '+error.message);beginButton.disabled=false;beginButton.textContent='Start the adventure'}};$('name').addEventListener('input',e=>e.target.setCustomValidity(''));window.addEventListener('resize',()=>{resize();world()});function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;move(dt);ui();world();requestAnimationFrame(loop)}resize();init();ui();requestAnimationFrame(loop);
+$('search').onclick=startSearch;$('eat').onclick=eat;$('drink').onclick=drink;$('rest').onclick=rest;$('restart').onclick=reset;$('endRestart').onclick=reset;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');s.activeTab=b.dataset.tab;ui()});canvas.addEventListener('click',e=>{const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;for(const [key,location] of Object.entries(locations)){if(Math.hypot(x-location.x*W,y-location.y*H)<24){s.loc=key;s.visited.add(key);s.x=location.x*W;s.y=location.y*H;log('You arrived at '+location.name+'. Search this area or press Space to look for clues.');ui();world();break}}});$('begin').onclick=async()=>{const nameInput=$('name'),beginButton=$('begin');const name=nameInput.value.trim();if(!name){nameInput.setCustomValidity('Please enter your trailblazer name.');nameInput.reportValidity();nameInput.focus();return}nameInput.setCustomValidity('');beginButton.disabled=true;beginButton.textContent='Saving name...';try{await saveTrailblazerName(name,$('style').value);s.name=name;s.style=$('style').value;s.started=true;$('intro').classList.add('hidden');await loadTrailblazers();log('Adventure started. Welcome, '+name+'!');ui()}catch(error){log('Name could not be saved: '+error.message);beginButton.disabled=false;beginButton.textContent='Start the adventure'}};$('name').addEventListener('input',e=>e.target.setCustomValidity(''));window.addEventListener('resize',()=>{resize();world()});loadTrailblazers();setInterval(loadTrailblazers,30000);function loop(t){let dt=Math.min(.05,(t-last)/1000||0);last=t;move(dt);ui();world();requestAnimationFrame(loop)}resize();init();ui();requestAnimationFrame(loop);
 })();
 </script>
 </body>

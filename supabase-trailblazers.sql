@@ -9,8 +9,17 @@ alter table public.trailblazers enable row level security;
 
 drop policy if exists "Allow public name submissions" on public.trailblazers;
 
+
 create policy "Allow public name submissions"
 on public.trailblazers
 for insert
 to anon
 with check (true);
+
+drop policy if exists "Allow public trailblazer viewing" on public.trailblazers;
+
+create policy "Allow public trailblazer viewing"
+on public.trailblazers
+for select
+to anon
+using (true);
