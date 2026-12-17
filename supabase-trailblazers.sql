@@ -27,5 +27,6 @@ to anon, authenticated
 using (true);
 
 grant usage on schema public to anon, authenticated;
-grant insert, select on table public.trailblazers to anon, authenticated;
+grant select on table public.trailblazers to anon, authenticated;
+grant insert on table public.trailblazers to anon, authenticated;
 grant usage, select on sequence public.trailblazers_id_seq to anon, authenticated;

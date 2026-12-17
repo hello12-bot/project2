@@ -176,6 +176,7 @@ header{background:#e6eee0;border-bottom-color:#ccd8c7}
 .guide-details .log{max-height:180px}
 .guide-details .actions{gap:6px}
 .guide-details .actions button{min-height:40px}
+.modalback#intro{background:#19362e66;backdrop-filter:blur(1px)}
 .trailblazer-list{display:grid;gap:7px;max-height:220px;overflow:auto}
 .trailblazer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #d5ddc8;border-radius:7px;background:#fff}
 .trailblazer-name{min-width:0;overflow:hidden;color:#203b35;font:700 13px 'Trebuchet MS',Verdana,sans-serif;text-overflow:ellipsis;white-space:nowrap}
@@ -251,14 +252,13 @@ method:'POST',
 headers:{
 'Content-Type':'application/json',
 'apikey':SUPABASE_PUBLISHABLE_KEY,
-'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,
 'Prefer':'return=minimal'
 },
 body:JSON.stringify({name,role:style})
 });
 if(!response.ok){
 let detail='Could not save the name.';
-try{const error=await response.json();detail=error.message||detail}catch{}
+try{const error=await response.json();detail=error.message||detail;if(error.hint)detail+=' '+error.hint}catch{}
 throw new Error(detail);
 }
 }
@@ -268,13 +268,12 @@ if(!list)return;
 try{
 const response=await fetch(SUPABASE_URL+'/rest/v1/trailblazers?select=name,role,created_at&order=created_at.desc',{
 headers:{
-'apikey':SUPABASE_PUBLISHABLE_KEY,
-'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY
+'apikey':SUPABASE_PUBLISHABLE_KEY
 }
 });
 if(!response.ok){
 let detail='Could not load trailblazers.';
-try{const error=await response.json();detail=error.message||detail}catch{}
+try{const error=await response.json();detail=error.message||detail;if(error.hint)detail+=' '+error.hint}catch{}
 throw new Error(detail);
 }
 const users=await response.json();
